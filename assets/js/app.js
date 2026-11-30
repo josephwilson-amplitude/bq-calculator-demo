@@ -30,44 +30,14 @@
   var CALC_TYPES = { paint: 1, wallpaper: 1, flooring: 1, tiles: 1, decking: 1 };
 
   /* ============================================================
-     Amplitude wrapper + on-page event stream (demo aid)
+     Amplitude wrapper
      ============================================================ */
   function track(name, props) {
     props = props || {};
     var res = null;
     try { if (window.amplitude && typeof amplitude.track === 'function') res = amplitude.track(name, props); }
     catch (e) { console.warn('[amplitude] track failed', e); }
-    logEvent(name, props);
     return (res && res.promise) ? res.promise : Promise.resolve();
-  }
-
-  function logEvent(name, props) {
-    var log = SS.get('bq_evlog', []);
-    log.unshift({ n: name, p: props, t: new Date().toLocaleTimeString('en-GB') });
-    SS.set('bq_evlog', log.slice(0, 40));
-    renderEvLog(true);
-  }
-
-  function renderEvLog(flash) {
-    var box = $('#evlog');
-    if (!box) {
-      box = document.createElement('div');
-      box.id = 'evlog'; box.className = 'evlog';
-      box.innerHTML = '<button type="button" aria-expanded="false">Amplitude events (0)</button><div class="list" hidden></div>';
-      document.body.appendChild(box);
-      box.firstChild.addEventListener('click', function () {
-        var l = box.querySelector('.list'); l.hidden = !l.hidden;
-        box.firstChild.setAttribute('aria-expanded', String(!l.hidden));
-        SS.set('bq_evlog_open', !l.hidden);
-      });
-      if (SS.get('bq_evlog_open', false)) box.querySelector('.list').hidden = false;
-    }
-    var log = SS.get('bq_evlog', []);
-    box.firstChild.textContent = 'Amplitude events (' + log.length + ')';
-    box.querySelector('.list').innerHTML = log.length ? log.map(function (e) {
-      return '<div class="ev' + (e.n === 'Calculator Item Search' ? ' friction' : '') + '"><b>' + esc(e.n) + '</b> <span style="opacity:.6">' + e.t + '</span><pre>' + esc(JSON.stringify(e.p)) + '</pre></div>';
-    }).join('') : '<div class="ev">No events yet.</div>';
-    if (flash) { box.firstChild.style.background = '#0B3FB0'; setTimeout(function () { box.firstChild.style.background = ''; }, 350); }
   }
 
   /* ============================================================
@@ -489,7 +459,7 @@
       '<div><h4>Shop with us</h4><ul><li><a href="category.html?c=offers">Offers &amp; Clearance</a></li><li><a href="category.html?c=painting-decorating">Painting &amp; Decorating</a></li><li><a href="category.html?c=tiling-flooring">Tiling &amp; Flooring</a></li><li><a href="category.html?c=outdoor-garden">Outdoor &amp; Garden</a></li></ul></div>' +
       '<div><h4>Customer services</h4><ul><li><a href="404.html">Delivery &amp; Click + Collect</a></li><li><a href="404.html">90 day returns</a></li><li><a href="404.html">Track my order</a></li></ul></div>' +
       '<div><h4>B&amp;Q Club</h4><ul><li><a href="account.html">My account</a></li><li><a href="account.html#wishlist">Wish list</a></li><li><a href="account.html#orders">Order history</a></li></ul></div>' +
-      '<div><h4>Demo controls</h4><div class="demo-tools"><button type="button" data-endsession>End session</button><button type="button" data-variant>Calculator: <span id="variantLbl"></span></button><button type="button" data-clearlog>Clear event log</button></div><p class="small" style="opacity:.75">Amplitude demo build. Not affiliated with the live diy.com.</p></div>' +
+      '<div><h4>Demo controls</h4><div class="demo-tools"><button type="button" data-endsession>End session</button><button type="button" data-variant>Calculator: <span id="variantLbl"></span></button></div><p class="small" style="opacity:.75">Amplitude demo build. Not affiliated with the live diy.com.</p></div>' +
       '</div><div class="legal wrap"><span>© B&amp;Q Limited. Demo site for Amplitude.</span><span>Prices include VAT</span></div></footer>';
     $('#variantLbl').textContent = document.documentElement.classList.contains('calc-improved') ? 'treatment' : 'control';
     $('[data-endsession]', el).addEventListener('click', function () {
@@ -503,7 +473,6 @@
       LS.set('bq_calc_variant', on ? 'treatment' : 'control');
       location.href = location.pathname + location.search.replace(/[?&]calc_variant=[^&]*/, '').replace(/^&/, '?') + location.hash;
     });
-    $('[data-clearlog]', el).addEventListener('click', function () { SS.set('bq_evlog', []); renderEvLog(); });
   }
 
   /* ============================================================
@@ -1070,7 +1039,6 @@
     if (u) { try { if (amplitude.getUserId && amplitude.getUserId() !== u.userId) amplitude.setUserId(u.userId); } catch (e) {} }
     renderHeader();
     renderFooter();
-    renderEvLog(false);
     var page = document.body.dataset.page;
     if (pages[page]) pages[page]();
   }

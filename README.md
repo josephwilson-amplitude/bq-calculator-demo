@@ -57,8 +57,6 @@ Supporting events:
 Project Calculator Started and Calculator Item Search carry the most recently viewed product of that project type as `product_id` (null if there isn't one),
 and the project's department as `product_category`.
 
-The blue **Amplitude events** button (bottom right) shows every event as it fires.
-
 ## Identity
 
 Sign in takes a name and a demo number. User ID = `name_demo_YYYYMMDD` (e.g. `joe_1_20261124`), shown live in the
